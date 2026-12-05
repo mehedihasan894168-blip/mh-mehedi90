@@ -5,9 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart ID & Birth Registration Scanner - Made by Mehedi Hasan from Pabna</title>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <!-- Offline OCR Fallback Library -->
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-    <!-- PDF.js for PDF rendering -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <style>
         :root {
@@ -50,7 +48,6 @@
             gap: 18px;
         }
 
-        /* Header Card */
         .header-card {
             background: linear-gradient(145deg, #271b4d, #1a1333);
             border: 1px solid var(--card-border);
@@ -133,7 +130,6 @@
             color: var(--text-secondary);
         }
 
-        /* Section Card */
         .section-card {
             background: var(--card-bg);
             border: 1px solid var(--card-border);
@@ -142,7 +138,6 @@
             box-shadow: 0 6px 20px rgba(0,0,0,0.3);
         }
 
-        /* Upload Zone */
         .upload-box {
             border: 2px dashed #4a3b85;
             border-radius: 14px;
@@ -231,7 +226,6 @@
             gap: 6px;
         }
 
-        /* Scan Control Bar */
         .control-bar {
             display: flex;
             justify-content: space-between;
@@ -299,6 +293,13 @@
             border-radius: 10px;
             font-size: 13px;
             color: #d8ceff;
+            word-break: break-word;
+        }
+
+        .feedback-banner.error {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.45);
+            color: #fecaca;
         }
 
         .preview-strip {
@@ -316,7 +317,6 @@
             object-fit: cover;
         }
 
-        /* Results Section */
         .section-header {
             display: flex;
             justify-content: space-between;
@@ -370,7 +370,6 @@
             cursor: pointer;
         }
 
-        /* Member Card */
         .member-block {
             background: rgba(21, 16, 41, 0.5);
             border: 1px solid var(--card-border);
@@ -451,7 +450,6 @@
             background: var(--accent-green);
         }
 
-        /* Summary Box */
         .summary-textarea {
             width: 100%;
             min-height: 185px;
@@ -466,7 +464,6 @@
             outline: none;
         }
 
-        /* History & API Key */
         .history-list {
             display: flex;
             flex-direction: column;
@@ -520,7 +517,6 @@
             color: var(--text-secondary);
         }
 
-        /* Spinner */
         .loader {
             display: inline-block;
             width: 14px;
@@ -539,7 +535,6 @@
 <body>
 
 <div class="container">
-    <!-- Header Section -->
     <div class="header-card">
         <div class="brand-pill">✦ Made by Mehedi Hasan from Pabna</div>
         <h1>Smart ID & Birth Registration Scanner</h1>
@@ -553,7 +548,6 @@
         <div class="status-badge" id="engineStatusText">বর্তমান মোড: Gemini AI সক্রিয়</div>
     </div>
 
-    <!-- Upload & Scan Section -->
     <div class="section-card">
         <div class="upload-box" id="dropZone">
             <div class="upload-title">🖼️ ছবি বা PDF দিন (Ctrl+V পেস্ট) — অটো স্ক্যান!</div>
@@ -587,7 +581,6 @@
         <div class="feedback-banner" id="feedbackBanner">সব তথ্য ও ছবি ক্লিয়ার করা হয়েছে।</div>
     </div>
 
-    <!-- Extracted Data Section -->
     <div class="section-card">
         <div class="section-header">
             <div class="section-title">📋 সাজানো তথ্য <span class="badge-nid" id="docTypeBadge">NID / জন্ম নিবন্ধন</span></div>
@@ -601,7 +594,6 @@
         <div id="membersContainer"></div>
     </div>
 
-    <!-- Full Summary Section -->
     <div class="section-card">
         <div class="section-header">
             <div class="section-title">📝 সম্পূর্ণ সারসংক্ষেপ</div>
@@ -613,7 +605,6 @@
         <textarea id="summaryBox" class="summary-textarea" readonly></textarea>
     </div>
 
-    <!-- Scan History Section -->
     <div class="section-card">
         <div class="section-header">
             <div class="section-title">🕒 পূর্বের স্ক্যান হিস্ট্রি</div>
@@ -624,10 +615,9 @@
         </div>
     </div>
 
-    <!-- API Key Setup Section -->
     <div class="section-card" id="apiKeySection">
         <div class="section-header">
-            <div class="section-title">🔑 Google AI (Gemini) API Key সেটআপ</div>
+            <div class="section-title">🔑 Google AI API Key সেটআপ</div>
         </div>
         <p class="api-help">Key না থাকলে অটো অফলাইনে চলবে। <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> থেকে ফ্রি Key নিন।</p>
         <div class="input-copy-group">
@@ -644,12 +634,11 @@
 </div>
 
 <script>
-    // PDF.js worker setup
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
     let currentEngine = 'ai';
     let personMode = 'single';
-    let uploadedImages = []; // Array of base64 data URLs
+    let uploadedImages = [];
     let membersData = [];
     let summaryInline = false;
 
@@ -665,12 +654,12 @@
         age: ''
     });
 
-    // Initialize App
     window.addEventListener('DOMContentLoaded', () => {
         const savedKey = localStorage.getItem('gemini_scanner_api_key');
         if (savedKey) {
             document.getElementById('apiKeyInput').value = savedKey;
             document.getElementById('apiKeyStatus').textContent = '✓ Key সেভ হয়েছে';
+            setEngine('ai');
         } else {
             setEngine('offline');
         }
@@ -679,7 +668,6 @@
         renderHistory();
     });
 
-    // Switch Engine
     function setEngine(mode) {
         currentEngine = mode;
         const btnAI = document.getElementById('btnModeAI');
@@ -697,17 +685,18 @@
         }
     }
 
-    // Switch Single / Family Mode
     function setPersonMode(mode) {
         personMode = mode;
         document.getElementById('btnSingle').classList.toggle('active', mode === 'single');
         document.getElementById('btnFamily').classList.toggle('active', mode === 'family');
     }
 
-    // API Key Management
     function saveApiKey() {
         const key = document.getElementById('apiKeyInput').value.trim();
-        if (!key) return alert('দয়া করে একটি সঠিক API Key দিন।');
+        if (!key) {
+            setFeedback('দয়া করে একটি সঠিক API Key দিন।', true);
+            return;
+        }
         localStorage.setItem('gemini_scanner_api_key', key);
         document.getElementById('apiKeyStatus').textContent = '✓ Key সেভ হয়েছে';
         setEngine('ai');
@@ -721,7 +710,6 @@
         setEngine('offline');
     }
 
-    // File Input, Drag & Drop, and Paste (Ctrl+V)
     document.getElementById('fileInput').addEventListener('change', (e) => handleFiles(e.target.files));
     document.getElementById('cameraInput').addEventListener('change', (e) => handleFiles(e.target.files));
 
@@ -760,11 +748,10 @@
 
         renderPreviews();
         if (uploadedImages.length > 0) {
-            startScan('fast'); // Auto-scan immediately
+            startScan('fast');
         }
     }
 
-    // Fast Image Compression for Instant Upload & Scan
     function compressImage(file) {
         return new Promise((resolve) => {
             const reader = new FileReader();
@@ -811,23 +798,25 @@
         strip.innerHTML = uploadedImages.map(src => `<img src="${src}" alt="Preview">`).join('');
     }
 
-    // Main Scanning Logic
     async function startScan(scanType) {
         if (uploadedImages.length === 0) {
-            setFeedback('⚠️ প্রথমে একটি ছবি বা PDF আপলোড করুন অথবা পেস্ট করুন।');
+            setFeedback('⚠️ প্রথমে একটি ছবি বা PDF আপলোড করুন অথবা পেস্ট করুন।', true);
             return;
         }
 
-        const apiKey = localStorage.getItem('gemini_scanner_api_key');
+        const apiKey = (localStorage.getItem('gemini_scanner_api_key') || document.getElementById('apiKeyInput').value || '').trim();
         const readyEl = document.getElementById('readyStatus');
         readyEl.innerHTML = `<span class="loader"></span> স্ক্যান চলছে (${scanType === 'deep' ? 'ডিপ' : 'ফাস্ট'})...`;
 
         try {
             let extractedList = [];
-            if (currentEngine === 'ai' && apiKey) {
+            if (currentEngine === 'ai') {
+                if (!apiKey) {
+                    throw new Error('Gemini AI মোডে চালানোর জন্য নিচে API Key সেভ করুন অথবা অফলাইন বাটন চাপুন।');
+                }
                 extractedList = await scanWithGemini(apiKey, scanType);
             } else {
-                setFeedback('অফলাইন OCR দিয়ে স্ক্যান করা হচ্ছে (সর্বোচ্চ নির্ভুলতার জন্য Gemini API Key ব্যবহার করুন)...');
+                setFeedback('অফলাইন OCR দিয়ে স্ক্যান করা হচ্ছে...');
                 extractedList = await scanWithTesseract();
             }
 
@@ -835,12 +824,12 @@
                 membersData = extractedList.map(item => {
                     const dob = normalizeDate(item.dob || '');
                     return {
-                        name_bn: item.name_bn || '',
-                        name_en: (item.name_en || '').toUpperCase(),
-                        father_bn: item.father_bn || '',
-                        father_en: (item.father_en || '').toUpperCase(),
-                        mother_bn: item.mother_bn || '',
-                        mother_en: (item.mother_en || '').toUpperCase(),
+                        name_bn: (item.name_bn || '').trim(),
+                        name_en: (item.name_en || '').trim().toUpperCase(),
+                        father_bn: (item.father_bn || '').trim(),
+                        father_en: (item.father_en || '').trim().toUpperCase(),
+                        mother_bn: (item.mother_bn || '').trim(),
+                        mother_en: (item.mother_en || '').trim().toUpperCase(),
                         dob: dob,
                         id_no: convertBnToEnDigits(item.id_no || '').replace(/\s+/g, ''),
                         age: calculateAge(dob)
@@ -851,27 +840,26 @@
                 saveToHistory(membersData);
                 setFeedback(`✅ সফলভাবে ${membersData.length} জনের তথ্য নির্ভুলভাবে বের করা হয়েছে!`);
             } else {
-                setFeedback('❌ তথ্য শনাক্ত করা যায়নি। পরিষ্কার ছবি দিয়ে আবার চেষ্টা করুন।');
+                setFeedback('❌ তথ্য শনাক্ত করা যায়নি। পরিষ্কার ছবি দিয়ে আবার চেষ্টা করুন।', true);
             }
         } catch (err) {
             console.error(err);
-            setFeedback(`⚠️ ত্রুটি: ${err.message || 'স্ক্যান ব্যর্থ হয়েছে। API Key বা ইন্টারনেট চেক করুন।'}`);
+            setFeedback(`⚠️ ত্রুটি: ${err.message || 'স্ক্যান ব্যর্থ হয়েছে।'}`, true);
         } finally {
             readyEl.innerHTML = '✅ স্ক্যানের জন্য প্রস্তুত';
         }
     }
 
-    // Gemini API Vision Extraction
     async function scanWithGemini(apiKey, scanType) {
-        const model = scanType === 'deep' ? 'gemini-2.5-pro' : 'gemini-2.5-flash';
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+        const model = scanType === 'deep' ? 'gemini-3.8-flash' : 'gemini-3.5-flash-lite';
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
         const promptText = `You are a highly accurate Bangladeshi NID (National ID) and Birth Registration (জন্ম নিবন্ধন) data extractor for a Family Card survey.
 Extract all person records visible in the provided image(s). Mode: ${personMode === 'family' ? 'Multiple family members' : 'Single person'}.
 Return ONLY a valid JSON array of objects with these exact keys:
 [
   {
-    "name_bn": "Full Name in Bengali (বাংলায় পূর্ণ নাম)",
+    "name_bn": "Full Name in Bengali",
     "name_en": "FULL NAME IN ENGLISH",
     "father_bn": "Father's Name in Bengali",
     "father_en": "FATHER'S NAME IN ENGLISH",
@@ -885,17 +873,19 @@ Rules:
 1. Ensure zero spelling mistakes in Bengali conjuncts (যুক্তবর্ণ).
 2. Convert all dates strictly to DD/MM/YYYY format (e.g., 23/12/1999).
 3. Convert all NID/Birth Registration numbers to English digits (0-9) without spaces.
-4. If a field is missing or unreadable, leave it as "". Do not wrap in markdown code blocks, return raw JSON only.`;
+4. If a field is missing or unreadable, leave it as "". Return raw JSON only.`;
 
         const parts = [{ text: promptText }];
         for (let dataUrl of uploadedImages) {
-            const base64Data = dataUrl.split(',')[1];
-            parts.push({
-                inline_data: {
-                    mime_type: 'image/jpeg',
-                    data: base64Data
-                }
-            });
+            const matches = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+            if (matches) {
+                parts.push({
+                    inline_data: {
+                        mime_type: matches[1],
+                        data: matches[2]
+                    }
+                });
+            }
         }
 
         const response = await fetch(url, {
@@ -910,18 +900,17 @@ Rules:
             })
         });
 
+        const data = await response.json().catch(() => ({}));
         if (!response.ok) {
-            const errData = await response.json();
-            throw new Error(errData.error?.message || 'Gemini API Error');
+            throw new Error(data.error?.message || `HTTP ${response.status}`);
         }
 
-        const data = await response.json();
         const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-        const cleaned = rawText.replace(/```json|```/g, '').trim();
-        return JSON.parse(cleaned);
+        const jsonMatch = rawText.match(/\[[\s\S]*\]|\{[\s\S]*\}/);
+        const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : rawText);
+        return Array.isArray(parsed) ? parsed : [parsed];
     }
 
-    // Offline Tesseract OCR Fallback
     async function scanWithTesseract() {
         const results = [];
         for (let img of uploadedImages) {
@@ -965,10 +954,9 @@ Rules:
         };
     }
 
-    // Helpers: Digit Conversion, Date Normalization & Age Calculation
     function convertBnToEnDigits(str) {
         const bn = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
-        return str.replace(/[০-৯]/g, d => bn.indexOf(d));
+        return String(str || '').replace(/[০-৯]/g, d => bn.indexOf(d));
     }
 
     function normalizeDate(dateStr) {
@@ -1007,7 +995,6 @@ Rules:
         return `${years} বছর ${months} মাস ${days} দিন`;
     }
 
-    // Render Extracted Fields
     function renderMembers() {
         const container = document.getElementById('membersContainer');
         container.innerHTML = membersData.map((m, idx) => `
@@ -1072,7 +1059,6 @@ Rules:
         renderMembers();
     }
 
-    // Copy & Export Functions
     function copyField(inputId, btn) {
         const input = document.getElementById(inputId);
         if (!input || !input.value) return;
@@ -1135,11 +1121,12 @@ Rules:
         setFeedback('সব তথ্য ও ছবি ক্লিয়ার করা হয়েছে।');
     }
 
-    function setFeedback(msg) {
-        document.getElementById('feedbackBanner').textContent = msg;
+    function setFeedback(msg, isError = false) {
+        const el = document.getElementById('feedbackBanner');
+        el.textContent = msg;
+        el.classList.toggle('error', isError);
     }
 
-    // History Management
     function saveToHistory(data) {
         if (!data[0]?.name_bn && !data[0]?.name_en && !data[0]?.id_no) return;
         const history = JSON.parse(localStorage.getItem('scanner_history_v1') || '[]');
